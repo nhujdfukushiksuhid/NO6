@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>介護施設 法定研修診断ツール</title>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+
+    <style>
+        /* =========================================
+           1. Strict Design System [Modified for Orange Theme]
+           ========================================= */
+        :root {
+            /* Palette: Orange (GAS Style) & Slate */
+            --primary: #ff9900;       /* GAS Orange */
+            --primary-hover: #e68a00; /* Darker Orange */
+            --primary-ring: rgba(255, 153, 0, 0.3); /* Focus ring */
+            
+            --text-main: #0f172a;     /* Slate 900 */
+            --text-muted: #64748b;    /* Slate 500 */
+            --surface: #ffffff;
+            --background: #f8fafc;    /* Slate 50 */
+            --border: #e2e8f0;        /* Slate 200 */
+            
+            --danger: #ef4444;        /* For Ads/Warnings */
+            --success: #22c55e;
+            
+            /* Info Box (Keep Blue for contrast or match GAS style) */
+            --info-bg: #fff7ed;       /* Orange-50 */
+            --info-text: #c2410c;     /* Orange-700 */
+
+            /* Spacing & Rhythm */
+            --unit: 4px;
+            --radius-md: 0.5rem;
+            --radius-lg: 1rem;
+            
+            /* Depth (Liquid Glass) */
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+
+        /* Modern CSS Reset */
+        *, *::before, *::after { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", sans-serif;
+            background-color: var(--background);
+            color: var(--text-main);
+            line-height: 1.6;
+            margin: 0;
+            padding: 1rem;
+            font-size: 16px; /* Prevent zoom on iOS inputs */
+        }
+
+        /* =========================================
+           2. Component Styles
+           ========================================= */
+        
+        /* Containers */
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border);
+        }
+
+        /* Typography */
+        h1, h2, h3 {
+            color: var(--text-main);
+            font-weight: 700;
+            margin-top: 0;
+            letter-spacing: -0.025em;
+        }
+        
+        h1.title { font-size: 1.5rem; text-align: center; margin-bottom: 0.5rem; }
+        p.subtitle { text-align: center; color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+
+        .text-muted { color: var(--text-muted); font-size: 0.9rem; }
+        .text-center { text-align: center; }
+
+        /* Save Guide */
+        .save-guide {
+            background-color: var(--info-bg);
+            color: var(--info-text);
+            padding: 1rem;
+            text-align: center;
+            border-radius: var(--radius-md);
+            margin-bottom: 1.5rem;
+            border: 1px solid #fed7aa; /* Orange-200 */
+            font-weight: 600;
+            font-size: 0.95rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Forms */
+        .form-group { margin-bottom: 1.5rem; }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text-main);
+            font-size: 0.95rem;
+        }
+
+        .required-badge {
+            background-color: var(--danger);
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-left: 6px;
+            vertical-align: middle;
+            font-weight: bold;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            color: var(--text-main);
+            background-color: var(--surface);
+            transition: border-color 0.2s, box-shadow 0.2s;
+            appearance: none;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-ring);
+        }
+
+        /* Buttons (Interaction Redundancy) */
+        button.primary-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1.125rem;
+            font-weight: 700;
+            border-radius: 9999px; /* Pill shape */
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.2s;
+            box-shadow: var(--shadow-md);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        button.primary-btn:hover:not(:disabled) {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        button.primary-btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        button.primary-btn:disabled {
+            background-color: var(--text-muted);
+            cursor: not-allowed;
+            opacity: 0.7;
+            transform: none;
+            box-shadow: none;
+        }
+
+        button.secondary-btn {
+            background-color: var(--text-muted);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            font-size: 0.9rem;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            margin-top: 1rem;
+            width: auto;
+            display: inline-block;
+        }
+
+        /* Result Area Specifics (GAS Layout Port) */
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 2px solid var(--text-main);
+            padding-bottom: 1.5rem;
+            margin-bottom: 1.5rem;
+            gap: 1rem;
+            flex-wrap: wrap; /* Mobile responsive */
+        }
+
+        .header-left-info {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .info-row { margin-bottom: 0.5rem; display: flex; align-items: baseline; }
+        .info-label { width: 100px; color: var(--text-muted); font-size: 0.9rem; font-weight: 500; }
+        .info-value { font-weight: 700; font-size: 1.1rem; }
+
+        .header-right-ad {
+            width: 200px;
+            background-color: #fff1f2; /* Red-50 */
+            border: 2px solid var(--danger);
+            padding: 0.75rem;
+            text-align: center;
+            border-radius: var(--radius-md);
+            flex-shrink: 0;
+            margin: 0 auto; /* Center on mobile wrap */
+        }
+
+        .ad-title {
+            font-size: 0.7rem;
+            color: var(--danger);
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            line-height: 1.3;
+        }
+
+        .qr-placeholder {
+            width: 80px; height: 80px;
+            background-color: white;
+            margin: 0 auto 0.5rem auto;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .ad-sub { font-size: 0.65rem; font-weight: 700; color: var(--text-main); }
+
+        .intro-message {
+            background: var(--background);
+            padding: 0.75rem 1rem;
+            border-left: 4px solid var(--text-main);
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin-bottom: 1rem;
+        }
+
+        .checklist-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            border: 2px solid var(--text-main);
+        }
+        .checklist-table th, .checklist-table td {
+            border: 1px solid var(--text-main);
+            padding: 0.75rem;
+            text-align: left;
+            font-size: 0.9rem;
+            vertical-align: middle;
+        }
+        .checklist-table th { background-color: #f1f5f9; font-weight: 700; text-align: center; }
+        .checklist-table .check-col { width: 60px; text-align: center; }
+        
+        .checkbox-square {
+            display: inline-block;
+            width: 18px; height: 18px;
+            border: 2px solid var(--text-main);
+            background: white;
+            border-radius: 2px;
+        }
+
+        /* IAB Warning Modal (Existing) */
+        #iab-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.9);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .modal-content {
+            background: var(--surface);
+            padding: 2rem;
+            border-radius: var(--radius-lg);
+            max-width: 400px;
+            text-align: center;
+            box-shadow: var(--shadow-lg);
+        }
+        .copy-box {
+            display: flex; gap: 8px; margin-top: 1rem;
+        }
+
+        /* Image Save Modal (The "Ume" Plan - New) */
+        #save-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85); /* Darker backdrop for focus */
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            flex-direction: column;
+        }
+        .save-modal-content {
+            background: var(--surface);
+            padding: 1.5rem;
+            border-radius: var(--radius-lg);
+            max-width: 90vw;
+            max-height: 85vh;
+            width: 500px;
+            text-align: center;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            animation: modalPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes modalPop {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .save-modal-header {
+            margin-bottom: 1rem;
+        }
+        .save-modal-title {
+            color: var(--primary);
+            font-weight: 800;
+            font-size: 1.25rem;
+            margin: 0 0 0.5rem 0;
+            display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+        }
+        .save-modal-desc {
+            font-size: 0.9rem;
+            color: var(--text-main);
+            background: var(--info-bg);
+            padding: 0.5rem;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+        .save-image-wrapper {
+            flex: 1;
+            overflow-y: auto;
+            margin: 0.5rem 0 1rem 0;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-md);
+            background: #eee;
+            position: relative;
+        }
+        .save-image-wrapper img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        .close-modal-btn {
+            background: var(--text-main);
+            color: white;
+            border: none;
+            padding: 0.75rem;
+            border-radius: 9999px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        /* PDF Specifics */
+        .pdf-mode {
+            padding: 0 !important; margin: 0 !important; background: white !important;
+        }
+        .pdf-mode .card {
+            box-shadow: none !important; border: none !important; padding: 0 !important;
+        }
+        .pdf-mode .action-area { display: none !important; }
+
+        /* Utility */
+        .hidden { display: none; }
+        .fade-in { animation: fadeIn 0.3s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    </style>
+</head>
+<body>
+
+    <div id="iab-modal">
+        <div class="modal-content">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">⚠️</div>
+            <h3>ブラウザを変更してください</h3>
+            <p class="text-muted">アプリ内ブラウザ（Instagram/LINE等）では正常に動作しません。</p>
+            <p style="font-size:0.85rem; margin-bottom:1rem;">下記URLをコピーし、Safari/Chromeで開いてください。</p>
+            <div class="copy-box">
+                <input type="text" id="url-input" readonly style="width:100%; padding:0.5rem; border:1px solid var(--border); border-radius:4px; font-size:0.8rem;">
+                <button onclick="copyUrl()" style="background:var(--text-main); color:white; border:none; padding:0.5rem 1rem; border-radius:4px; cursor:pointer; white-space:nowrap;">コピー</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="save-modal">
+        <div class="save-modal-content">
+            <div class="save-modal-header">
+                <div class="save-modal-title">
+                    <span>✨ 診断書作成完了</span>
+                </div>
+                <div class="save-modal-desc">
+                    👇 画像を長押しして「写真に保存」してください
+                </div>
+            </div>
+            <div class="save-image-wrapper" id="save-image-container">
+                </div>
+            <button class="close-modal-btn" onclick="document.getElementById('save-modal').style.display='none'">
+                閉じる
+            </button>
+        </div>
+    </div>
+
+    <div id="app" class="container">
+        
+        <div id="input-view" class="fade-in">
+            <div class="save-guide">
+                📱 診断スタート<br>
+                <span style="font-weight:400; font-size:0.85rem;">情報を入力してリストを作成してください。</span>
+            </div>
+
+            <div class="card" style="border-top: 6px solid var(--primary);">
+                <h1 class="title">介護施設 法定研修診断ツール</h1>
+                <p class="subtitle">必要な法定研修リストを1分で作成します。</p>
+
+                <form id="auditForm">
+                    <div class="form-group">
+                        <label>法人・施設名<span class="required-badge">必須</span></label>
+                        <input type="text" name="facilityName" placeholder="例：株式会社ケア・サステナブル 訪問介護サステナ" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>代表者氏名<span class="required-badge">必須</span></label>
+                        <input type="text" name="repName" placeholder="例：山田 太郎" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>事業形態<span class="required-badge">必須</span></label>
+                        <select name="businessType" required>
+                            <option value="" disabled selected>▼ 選択してください</option>
+                            <option value="訪問介護">訪問介護</option>
+                            <option value="訪問入浴">訪問入浴</option>
+                            <option value="訪問看護">訪問看護</option>
+                            <option value="訪問リハビリ">訪問リハビリ</option>
+                            <option value="通所介護">通所介護</option>
+                            <option value="通所リハビリ">通所リハビリ</option>
+                            <option value="居宅介護支援">居宅介護支援</option>
+                            <option value="福祉用具貸与">福祉用具貸与</option>
+                            <option value="小規模多機能">小規模多機能</option>
+                            <option value="認知症GH">認知症GH</option>
+                            <option value="特定施設入居者生活">特定施設入居者生活</option>
+                            <option value="介護老人福祉施設">介護老人福祉施設</option>
+                            <option value="介護老人保健施設">介護老人保健施設</option>
+                            <option value="介護医療院">介護医療院</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>メールアドレス<span class="required-badge">必須</span></label>
+                        <input type="email" name="email" placeholder="result@example.com" required>
+                    </div>
+
+                    <button type="submit" id="submitBtn" class="primary-btn">
+                        <span>診断してリストを作成</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div id="result-view" class="hidden fade-in">
+            <div id="printable-area" class="card">
+                <h1 id="pdf-title" class="text-center" style="font-size: 1.5rem; border-bottom: 2px solid var(--text-main); padding-bottom: 1rem; margin-bottom: 1.5rem;">法定研修実施チェックシート</h1>
+                
+                <div class="header-container">
+                    <div class="header-left-info">
+                        <div class="info-row"><span class="info-label">施設名</span> <span class="info-value" id="out-facility"></span></div>
+                        <div class="info-row"><span class="info-label">代表者</span> <span class="info-value" id="out-rep"></span></div>
+                        <div class="info-row"><span class="info-label">事業形態</span> <span class="info-value" id="out-type"></span></div>
+                        <div class="info-row"><span class="info-label">作成日</span> <span class="info-value" id="out-date"></span></div>
+                    </div>
+                    
+                    <div class="header-right-ad">
+                        <div class="ad-title">▼ 研修・加算の無料相談 ▼</div>
+                        <div class="qr-placeholder">
+                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://example.com" alt="QR" style="width:100%; height:100%;">
+                        </div>
+                        <div class="ad-sub">スマホでお問い合わせ</div>
+                    </div>
+                </div>
+
+                <p class="intro-message">
+                    貴事業所が実施しなければならない法定研修一覧
+                </p>
+                
+                <p class="text-muted" style="font-size: 0.8rem; margin-bottom: 1rem;">
+                    ※国が定める法定研修です。指定権者（自治体）により追加研修がある場合があります。必ず条例をご確認ください。
+                </p>
+
+                <table class="checklist-table">
+                    <thead>
+                        <tr>
+                            <th>研修プログラム内容</th>
+                            <th style="width: 100px;">実施日</th>
+                            <th class="check-col">確認</th>
+                        </tr>
+                    </thead>
+                    <tbody id="checklist-body">
+                        </tbody>
+                </table>
+            </div>
+
+            <div class="action-area" style="text-align: center; margin-top: 2rem;">
+                <button onclick="generatePDF()" id="pdfBtn" class="primary-btn" style="background-color: var(--danger); max-width: 320px; margin: 0 auto;">
+                    📄 PDFをダウンロード
+                </button>
+                <p class="text-muted" style="font-size: 0.8rem; margin-top: 1rem;">
+                    ※反応がない場合は、ブラウザのメニューから「ブラウザで開く」を選択してください。
+                </p>
+                <button onclick="location.reload()" class="secondary-btn">
+                    戻って別の事業所で作成
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        /**
+         * =========================================
+         * Configuration & Knowledge Base
+         * =========================================
+         */
+        
+        // ★ EmailJS Configuration
+        const EMAIL_CONFIG = {
+            SERVICE_ID: 'service_06gngc6',
+            TEMPLATE_ID: 'template_7sf7k1a',
+            PUBLIC_KEY: 'mxhuhGFMNecoiqbLu'
+        };
+
+        // Training Logic Knowledge (Ported from GAS)
+        const ALL_TYPES = [
+            "訪問介護", "訪問入浴", "訪問看護", "訪問リハビリ", 
+            "通所介護", "通所リハビリ", "居宅介護支援", "福祉用具貸与", 
+            "小規模多機能", "認知症GH", "特定施設入居者生活", 
+            "介護老人福祉施設", "介護老人保健施設", "介護医療院"
+        ];
+
+        const TRAINING_DATA = [
+            { name: "① 認知症、認知症ケアに関する研修", targets: "ALL" },
+            { name: "② プライバシー保護に関する研修", targets: "ALL" },
+            { name: "③ 接遇に関する研修", targets: ["訪問介護", "訪問入浴"] },
+            { name: "④ 倫理・法令遵守に関する研修", targets: "ALL" },
+            { name: "⑤ 事故の発生、予防、再発防止に関する研修", targets: ALL_TYPES.filter(t => t !== "居宅介護支援") },
+            { name: "⑥ 緊急時の対応に関する研修", targets: ALL_TYPES.filter(t => t !== "居宅介護支援") },
+            { name: "⑦ 感染症及び食中毒の発生及び蔓延防止に関する研修", targets: ALL_TYPES.filter(t => t !== "居宅介護支援") },
+            { name: "⑧ 身体拘束の排除の取り組みに関する研修", targets: ALL_TYPES.filter(t => !["訪問介護", "訪問入浴", "訪問リハビリ", "居宅介護支援"].includes(t)) },
+            { name: "⑨ 非常災害時の対応に関する研修", targets: "ALL" },
+            { name: "⑩ 介護予防及び要介護の進行予防に関する研修", targets: ["特定施設入居者生活"] },
+            { name: "⑪ 医療に関する研修", targets: ["介護老人福祉施設"] },
+            { name: "⑫ ターミナルケア（終末医療）に関する研修", targets: ["介護老人福祉施設", "介護医療院"] },
+            { name: "⑬ 精神的ケアに関する研修", targets: ["認知症GH", "介護老人福祉施設"] },
+            { name: "⑭ 業務継続計画（BCP）", targets: "ALL" },
+            { name: "⑮ ハラスメント対策・対応", targets: "ALL" },
+            { name: "⑯ 高齢者虐待防止、関連法含む虐待防止に関する研修", targets: "ALL" },
+            { name: "⑰ 看取り看護に関する研修（加算算定時など）", targets: ["認知症GH", "特定施設入居者生活", "介護老人福祉施設"] }
+        ];
+
+        /**
+         * =========================================
+         * Resilience & Utility Patterns
+         * =========================================
+         */
+
+        // 1. Initialize EmailJS
+        (function() {
+            try {
+                emailjs.init(EMAIL_CONFIG.PUBLIC_KEY);
+            } catch(e) {
+                console.warn("EmailJS Init Failed (Offline mode active):", e);
+            }
+        })();
+
+
+        function copyUrl() {
+            const copyText = document.getElementById("url-input");
+            copyText.select();
+            copyText.setSelectionRange(0, 99999);
+            
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(copyText.value).then(() => alert("URLをコピーしました。ブラウザで開いてください。"));
+            } else {
+                document.execCommand('copy');
+                alert("URLをコピーしました。ブラウザで開いてください。");
+            }
+        }
+
+        /**
+         * =========================================
+         * Application Logic
+         * =========================================
+         */
+        
+        const form = document.getElementById('auditForm');
+        
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // 1. Interaction Redundancy (Manual Trigger)
+            const btn = document.getElementById('submitBtn');
+            const originalText = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span>診断中...</span>';
+
+            try {
+                // 2. Collect Data
+                const formData = new FormData(form);
+                const data = {
+                    facilityName: formData.get('facilityName'),
+                    repName: formData.get('repName'),
+                    businessType: formData.get('businessType'),
+                    email: formData.get('email'),
+                    date: new Date().toLocaleDateString('ja-JP')
+                };
+
+                // 3. Local Persistence (Safety Backup)
+                try {
+                    localStorage.setItem('last_audit_data', JSON.stringify(data));
+                } catch(e) { console.warn("Storage failed", e); }
+
+                // 4. Send Email (Optional/Async)
+                try {
+                    await emailjs.send(
+                        EMAIL_CONFIG.SERVICE_ID,
+                        EMAIL_CONFIG.TEMPLATE_ID,
+                        data
+                    );
+                } catch(emailError) {
+                    console.error("Email send failed:", emailError);
+                    // Continue flow even if email fails
+                }
+
+                // 5. Generate Logic
+                renderResult(data);
+
+                // 6. View Transition
+                document.getElementById('input-view').classList.add('hidden');
+                document.getElementById('result-view').classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            } catch (err) {
+                alert("エラーが発生しました: " + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            }
+        });
+
+        function renderResult(data) {
+            // Fill Headers
+            document.getElementById('out-facility').innerText = data.facilityName;
+            document.getElementById('out-rep').innerText = data.repName;
+            document.getElementById('out-type').innerText = data.businessType;
+            document.getElementById('out-date').innerText = data.date;
+
+            // Generate List
+            const tbody = document.getElementById('checklist-body');
+            tbody.innerHTML = '';
+
+            TRAINING_DATA.forEach(item => {
+                let isTarget = false;
+                if (item.targets === "ALL") {
+                    isTarget = true;
+                } else if (Array.isArray(item.targets) && item.targets.includes(data.businessType)) {
+                    isTarget = true;
+                }
+
+                if (isTarget) {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${item.name}</td>
+                        <td></td>
+                        <td class="check-col"><span class="checkbox-square"></span></td>
+                    `;
+                    tbody.appendChild(tr);
+                }
+            });
+        }
+
+        // ========================================================
+        // 🚀 松竹梅ロジック実装：Web Share API -> Download -> Image Modal
+        // ========================================================
+        async function generatePDF() {
+            const element = document.getElementById('printable-area');
+            const btn = document.getElementById('pdfBtn');
+            const originalText = btn.innerText;
+            
+            // 1. UI Feedback: Immediate Disable
+            btn.disabled = true;
+            btn.innerText = "作成中...";
+
+            // Optimize for PDF/Image capture
+            element.classList.add('pdf-mode');
+
+            const timestamp = new Date().getTime();
+            const filename = `法定研修チェックリスト_${timestamp}.pdf`;
+
+            const opt = {
+                margin:       [10, 10, 10, 10],
+                filename:     filename,
+                image:        { type: 'jpeg', quality: 0.98 },
+                // ★ 修正: scrollXとwindowWidthを追加し、PC等での右端見切れを防止
+                html2canvas:  { 
+                    scale: 2, 
+                    useCORS: true, 
+                    logging: false, 
+                    scrollY: 0, 
+                    scrollX: 0,
+                    windowWidth: document.documentElement.scrollWidth 
+                },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            const ua = navigator.userAgent || navigator.vendor || window.opera;
+            const isIAB = (ua.indexOf('Instagram') > -1) || (ua.indexOf('FBAN') > -1) || (ua.indexOf('Line') > -1);
+
+            try {
+                // ===========================================
+                // 【松】Web Share API Try
+                // ===========================================
+                // まずPDFのBlobを生成
+                const pdfBlob = await html2pdf().set(opt).from(element).output('blob');
+                const file = new File([pdfBlob], filename, { type: 'application/pdf' });
+
+                // Share APIチェック: ファイル共有が可能か？
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    try {
+                        await navigator.share({
+                            files: [file],
+                            title: '法定研修診断結果',
+                            text: '診断結果のPDFファイルを共有します。'
+                        });
+                        // 共有成功したらここで終了
+                        return;
+                    } catch (shareError) {
+                        // キャンセル等は無視、エラーなら次へ
+                        if (shareError.name !== 'AbortError') {
+                            console.warn("Share API Failed:", shareError);
+                        } else {
+                            // ユーザーキャンセルなら何もしないで終了
+                            return; 
+                        }
+                    }
+                }
+
+                // ===========================================
+                // 【竹】標準ダウンロード (PC / Android Chrome等)
+                // ===========================================
+                // IABでなければ通常ダウンロードを試みる
+                if (!isIAB) {
+                    // BlobからURLを生成してクリックさせる (html2pdf.save()だと再生成が走るためBlob活用)
+                    const url = URL.createObjectURL(pdfBlob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = filename;
+                    document.body.appendChild(a); // Firefox対策
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                    return;
+                }
+
+                // ===========================================
+                // 【梅】IABフォールバック：画像生成＆モーダル表示
+                // ===========================================
+                // ここに来るのは「Share API非対応」かつ「IAB環境」のみ
+                throw new Error("Fallback to Image");
+
+            } catch (e) {
+                // PDF生成失敗、またはIABでどうしようもない場合 -> 画像保存へ誘導
+                console.warn("PDF generation/download failed, falling back to Image mode.", e);
+                await showImageModal(element, opt);
+
+            } finally {
+                element.classList.remove('pdf-mode');
+                btn.disabled = false;
+                btn.innerText = originalText;
+            }
+        }
+
+        async function showImageModal(element, opt) {
+            try {
+                // 画像(DataURI)を生成
+                const imgData = await html2pdf().set(opt).from(element).toImg().output('datauristring');
+                
+                // モーダルに画像をセット
+                const container = document.getElementById('save-image-container');
+                container.innerHTML = `<img src="${imgData}" alt="診断結果" />`;
+                
+                // モーダル表示
+                document.getElementById('save-modal').style.display = 'flex';
+                
+            } catch (err) {
+                alert("画像の生成にも失敗しました。スクリーンショットを撮って保存してください。");
+                console.error(err);
+            }
+        }
+    </script>
+</body>
+</html>
